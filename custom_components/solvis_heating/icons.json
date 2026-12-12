@@ -28,6 +28,15 @@
       "heating_circuit_2_mixer_close": { "default": "mdi:valve" },
       "solar_valve_1": { "default": "mdi:valve-closed", "state": { "on": "mdi:valve-open" } },
       "solar_valve_2": { "default": "mdi:valve-closed", "state": { "on": "mdi:valve-open" } }
+    },
+    "camera": {
+      "display": { "default": "mdi:monitor-dashboard" }
     }
+  },
+  "services": {
+    "touch": { "service": "mdi:gesture-tap" },
+    "button": { "service": "mdi:gesture-tap-button" },
+    "capture_reference": { "service": "mdi:image-search-outline" },
+    "run_sequence": { "service": "mdi:playlist-play" }
   }
 }

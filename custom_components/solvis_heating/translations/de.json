@@ -242,6 +242,11 @@
       "recovery": {
         "name": "Ausgang A14"
       }
+    },
+    "camera": {
+      "display": {
+        "name": "Display"
+      }
     }
   },
   "exceptions": {
@@ -250,6 +255,124 @@
     },
     "update_failed": {
       "message": "Abfrage der SolvisRemote fehlgeschlagen: {error}"
+    },
+    "entry_not_loaded": {
+      "message": "Keine geladene SolvisRemote gefunden"
+    },
+    "entry_ambiguous": {
+      "message": "Mehrere SolvisRemotes eingerichtet; bitte eine auswählen"
+    },
+    "action_failed": {
+      "message": "Display-Aktion fehlgeschlagen: {error}"
+    },
+    "sequence_failed": {
+      "message": "Sequenz bei Schritt {step} abgebrochen: {reason}"
+    }
+  },
+  "services": {
+    "touch": {
+      "name": "Display antippen",
+      "description": "Tippt auf eine Stelle des SolvisControl-Displays (Koordinaten des Displaybilds) und lässt wieder los.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Nur nötig bei mehr als einer SolvisRemote."
+        },
+        "x": {
+          "name": "X",
+          "description": "Waagerechte Position in Pixeln des Displaybilds."
+        },
+        "y": {
+          "name": "Y",
+          "description": "Senkrechte Position in Pixeln des Displaybilds."
+        },
+        "delay": {
+          "name": "Wartezeit",
+          "description": "Sekunden, die danach gewartet wird, bis das Display neu gezeichnet ist."
+        }
+      }
+    },
+    "button": {
+      "name": "Taste drücken",
+      "description": "Drückt eine der Tasten neben dem Display.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Nur nötig bei mehr als einer SolvisRemote."
+        },
+        "button": {
+          "name": "Taste",
+          "description": "Zurück (linke Taste) oder Info (rechte Taste)."
+        },
+        "delay": {
+          "name": "Wartezeit",
+          "description": "Sekunden, die danach gewartet wird, bis das Display neu gezeichnet ist."
+        }
+      }
+    },
+    "capture_reference": {
+      "name": "Referenz speichern",
+      "description": "Speichert einen Ausschnitt des aktuellen Displays als Referenzbild in /config/solvis_heating für Sequenzen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Nur nötig bei mehr als einer SolvisRemote."
+        },
+        "x": {
+          "name": "X",
+          "description": "Linker Rand des Ausschnitts in Pixeln."
+        },
+        "y": {
+          "name": "Y",
+          "description": "Oberer Rand des Ausschnitts in Pixeln."
+        },
+        "width": {
+          "name": "Breite",
+          "description": "Breite des Ausschnitts in Pixeln."
+        },
+        "height": {
+          "name": "Höhe",
+          "description": "Höhe des Ausschnitts in Pixeln."
+        },
+        "filename": {
+          "name": "Name",
+          "description": "Dateiname der Referenz (Buchstaben, Ziffern, - und _)."
+        }
+      }
+    },
+    "run_sequence": {
+      "name": "Sequenz ausführen",
+      "description": "Führt Tipps und Tastendrücke Schritt für Schritt aus. Vor einem Schritt mit Referenz wird das Display damit verglichen; bei einer Abweichung bricht die Sequenz ab und kehrt zum Startbildschirm zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Nur nötig bei mehr als einer SolvisRemote."
+        },
+        "steps": {
+          "name": "Schritte",
+          "description": "Liste der Schritte, je mit touch: [x, y] oder button: back|info und optional reference, at: [x, y], tolerance und delay."
+        },
+        "home_reference": {
+          "name": "Referenz Startbildschirm",
+          "description": "Referenz, an der der Startbildschirm erkannt wird; nach einem Abbruch wird Zurück gedrückt, bis sie passt (höchstens 8-mal). Ohne sie wird 5-mal Zurück gedrückt."
+        },
+        "home_at": {
+          "name": "Position Startbildschirm",
+          "description": "Position [x, y] der Startbildschirm-Referenz."
+        },
+        "tolerance": {
+          "name": "Toleranz",
+          "description": "Anteil der Pixel, die von der Startbildschirm-Referenz abweichen dürfen (0,01 = 1 %)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "button": {
+      "options": {
+        "back": "Zurück",
+        "info": "Info"
+      }
     }
   }
 }

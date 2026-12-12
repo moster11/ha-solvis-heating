@@ -1,0 +1,122 @@
+touch:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: solvis_heating
+    x:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    y:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    delay:
+      default: 1.0
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.1
+          unit_of_measurement: s
+
+button:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: solvis_heating
+    button:
+      required: true
+      selector:
+        select:
+          translation_key: button
+          options:
+            - back
+            - info
+    delay:
+      default: 1.0
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.1
+          unit_of_measurement: s
+
+capture_reference:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: solvis_heating
+    x:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    y:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    width:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box
+    height:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box
+    filename:
+      required: true
+      example: home_screen
+      selector:
+        text:
+
+run_sequence:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: solvis_heating
+    steps:
+      required: true
+      example: |
+        - reference: home_screen
+          at: [0, 0]
+          touch: [120, 85]
+        - button: back
+      selector:
+        object:
+    home_reference:
+      example: home_screen
+      selector:
+        text:
+    home_at:
+      example: "[0, 0]"
+      selector:
+        object:
+    tolerance:
+      default: 0.01
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.005

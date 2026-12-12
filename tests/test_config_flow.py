@@ -144,6 +144,7 @@ async def test_options_flow(
     assert config_entry.runtime_data.update_interval.total_seconds() == 60
 
 
+@pytest.mark.usefixtures("mock_setup_entry")
 async def test_reauth_flow(
     hass: HomeAssistant, mock_get_data: AsyncMock, config_entry: MockConfigEntry
 ) -> None:
@@ -167,6 +168,7 @@ async def test_reauth_flow(
     assert config_entry.data["password"] == "new"
 
 
+@pytest.mark.usefixtures("mock_setup_entry")
 async def test_reconfigure_flow(
     hass: HomeAssistant, mock_get_data: AsyncMock, config_entry: MockConfigEntry
 ) -> None:

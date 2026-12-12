@@ -1,6 +1,6 @@
 # Solvis Heating for Home Assistant
 
-Reads the values of a Solvis heating system (SolvisControl SC-2) through the XML interface of the **SolvisRemote**.
+Reads the values of a Solvis heating system (SolvisControl SC-2) through the XML interface of the **SolvisRemote**, shows its display as camera and operates it by emulated taps.
 
 Fork of [Lurchi70/ha-solvis-heating](https://github.com/Lurchi70/ha-solvis-heating) (0.0.x), substantially reworked as of 1.0.0. Tested with a SolvisMax 6 (gas, solar thermal, warm water station) and SolvisRemote.
 
@@ -77,9 +77,59 @@ Switching outputs as binary sensors: A1 solar pump, A2 warm water station pump, 
 
 Home Assistant has no category for solar thermal. `solar_yield` can be added as a **gas** source.
 
+## Display and touch control (1.1.0)
+
+The SolvisRemote mirrors the display of the SolvisControl SC-2 and accepts taps. The integration uses this to control the heating like a person at the display would.
+
+**Camera `camera.solvis_remote_display`** shows the display as PNG. The image is only read when Home Assistant asks for it (a dashboard card that shows it, a snapshot); a card that is open refreshes it about every 10 s. Images younger than 2 s are reused.
+
+**Actions** (all coordinates are pixels of the display image):
+
+| Action | Purpose |
+|---|---|
+| `solvis_heating.touch` | Tap at `x`, `y`, release, wait `delay` seconds (default 1) for the display to redraw |
+| `solvis_heating.button` | Press `back` (left key) or `info` (right key) |
+| `solvis_heating.capture_reference` | Save a region of the current display as reference image in `/config/solvis_heating/` |
+| `solvis_heating.run_sequence` | Run taps and key presses step by step, each checked against a reference first |
+
+Every tap and key press appears in the logbook of the camera. All requests to the SolvisRemote (also the regular poll) run one after the other; a running sequence delays the poll.
+
+### Sequences
+
+1. Navigate to the screen in question and save a characteristic region, e.g. the title bar:
+   `solvis_heating.capture_reference` with `x: 0, y: 0, width: 120, height: 20, filename: home_screen`.
+2. Write a script with `run_sequence`. Before a step that has a `reference`, the region at `at` must match the saved image (at most `tolerance` of the pixels may differ, default 1 %). A step without `touch`/`button` only checks.
+
+```yaml
+sequence:
+  - action: solvis_heating.run_sequence
+    data:
+      home_reference: home_screen
+      home_at: [0, 0]
+      steps:
+        - reference: home_screen
+          at: [0, 0]
+          touch: [120, 85]
+        - reference: menu_title
+          at: [0, 0]
+          touch: [60, 110]
+        - reference: target_title
+          at: [0, 0]
+    response_variable: result
+  - if: "{{ not result.success }}"
+    then:
+      - action: script.my_notification
+        data:
+          message: "Solvis sequence failed at step {{ result.failed_step }} ({{ result.reason }})"
+```
+
+On a mismatch the sequence stops before the step, saves the display as `/config/solvis_heating/last_error.png` and presses back until `home_reference` matches (at most 8 times; without `home_reference` 5 times). The response contains `success`, `failed_step`, `reason` (`display_mismatch`, `connection_error`, `image_error`), `difference` and `returned_home`. Without `response_variable` a failed sequence raises an error instead.
+
+Do not put PIN codes into references or logs you share: the logbook records every tap position.
+
 ## Limitations
 
-- Read-only: the XML interface does not allow control. Control would require Modbus (SC-2 firmware MA205 or later), which this integration does not support.
+- Values are read from the XML interface; settings can only be changed through the display emulation above (no Modbus).
 - 15 status bytes in the payload are not decoded yet. The diagnostics download contains the raw data.
 
 ## Development

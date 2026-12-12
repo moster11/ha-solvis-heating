@@ -17,3 +17,7 @@ class SolvisAuthError(SolvisError):
 
 class SolvisParseError(SolvisError):
     """The SolvisRemote answered with data that could not be decoded."""
+
+
+class SolvisImageError(SolvisError):
+    """An image could not be read or a region does not fit the display."""

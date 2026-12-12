@@ -242,6 +242,11 @@
       "recovery": {
         "name": "Output A14"
       }
+    },
+    "camera": {
+      "display": {
+        "name": "Display"
+      }
     }
   },
   "exceptions": {
@@ -250,6 +255,124 @@
     },
     "update_failed": {
       "message": "Reading the SolvisRemote failed: {error}"
+    },
+    "entry_not_loaded": {
+      "message": "No loaded SolvisRemote found"
+    },
+    "entry_ambiguous": {
+      "message": "Several SolvisRemotes are set up; choose one"
+    },
+    "action_failed": {
+      "message": "Display action failed: {error}"
+    },
+    "sequence_failed": {
+      "message": "Sequence aborted at step {step}: {reason}"
+    }
+  },
+  "services": {
+    "touch": {
+      "name": "Tap display",
+      "description": "Taps the SolvisControl display at a position of the display image and releases it again.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Only needed with more than one SolvisRemote."
+        },
+        "x": {
+          "name": "X",
+          "description": "Horizontal position in pixels of the display image."
+        },
+        "y": {
+          "name": "Y",
+          "description": "Vertical position in pixels of the display image."
+        },
+        "delay": {
+          "name": "Wait",
+          "description": "Seconds to wait afterwards so the display can redraw."
+        }
+      }
+    },
+    "button": {
+      "name": "Press key",
+      "description": "Presses one of the keys beside the display.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Only needed with more than one SolvisRemote."
+        },
+        "button": {
+          "name": "Key",
+          "description": "Back (left key) or info (right key)."
+        },
+        "delay": {
+          "name": "Wait",
+          "description": "Seconds to wait afterwards so the display can redraw."
+        }
+      }
+    },
+    "capture_reference": {
+      "name": "Save reference",
+      "description": "Saves a region of the current display as reference image in /config/solvis_heating for sequences.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Only needed with more than one SolvisRemote."
+        },
+        "x": {
+          "name": "X",
+          "description": "Left edge of the region in pixels."
+        },
+        "y": {
+          "name": "Y",
+          "description": "Top edge of the region in pixels."
+        },
+        "width": {
+          "name": "Width",
+          "description": "Width of the region in pixels."
+        },
+        "height": {
+          "name": "Height",
+          "description": "Height of the region in pixels."
+        },
+        "filename": {
+          "name": "Name",
+          "description": "File name of the reference (letters, digits, - and _)."
+        }
+      }
+    },
+    "run_sequence": {
+      "name": "Run sequence",
+      "description": "Runs taps and key presses step by step. Before a step with a reference the display is compared with it; on a mismatch the sequence stops and returns to the start screen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolvisRemote",
+          "description": "Only needed with more than one SolvisRemote."
+        },
+        "steps": {
+          "name": "Steps",
+          "description": "List of steps, each with touch: [x, y] or button: back|info and optionally reference, at: [x, y], tolerance and delay."
+        },
+        "home_reference": {
+          "name": "Start screen reference",
+          "description": "Reference that identifies the start screen; after an abort back is pressed until it matches (at most 8 times). Without it back is pressed 5 times."
+        },
+        "home_at": {
+          "name": "Start screen position",
+          "description": "Position [x, y] of the start screen reference."
+        },
+        "tolerance": {
+          "name": "Tolerance",
+          "description": "Share of pixels that may differ from the start screen reference (0.01 = 1 %)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "button": {
+      "options": {
+        "back": "Back",
+        "info": "Info"
+      }
     }
   }
 }

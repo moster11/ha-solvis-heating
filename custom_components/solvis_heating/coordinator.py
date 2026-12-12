@@ -18,6 +18,7 @@ from .const import (
     DOMAIN,
     MAX_CONSECUTIVE_FAILURES,
 )
+from .controller import SolvisDisplayController
 from .exceptions import SolvisAuthError, SolvisError
 from .parser import SolvisData
 
@@ -45,6 +46,7 @@ class SolvisCoordinator(DataUpdateCoordinator[SolvisData]):
             ),
         )
         self.client = client
+        self.display = SolvisDisplayController(hass, client, entry.title)
         self.last_success: datetime | None = None
         self._failures = 0
         self._auth_failures = 0

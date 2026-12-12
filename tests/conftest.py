@@ -67,3 +67,12 @@ def config_entry() -> MockConfigEntry:
             CONF_UPDATE_INTERVAL: 30,
         },
     )
+
+
+@pytest.fixture
+def mock_setup_entry() -> Generator[AsyncMock]:
+    """Skip setting up the entry when a flow reloads it."""
+    with patch(
+        "custom_components.solvis_heating.async_setup_entry", new=AsyncMock(return_value=True)
+    ) as mock:
+        yield mock
