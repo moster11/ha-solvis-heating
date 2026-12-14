@@ -98,7 +98,7 @@ Every tap and key press appears in the logbook of the camera. All requests to th
 
 1. Navigate to the screen in question and save a characteristic region, e.g. the title bar:
    `solvis_heating.capture_reference` with `x: 0, y: 0, width: 120, height: 20, filename: home_screen`.
-2. Write a script with `run_sequence`. Before a step that has a `reference`, the region at `at` must match the saved image (at most `tolerance` of the pixels may differ, default 1 %). A step without `touch`/`button` only checks.
+2. Write a script with `run_sequence`. Before a step that has a `reference`, the region at `at` must match the saved image (at most `tolerance` of the pixels may differ, default 1 %). A step without `touch`/`button` only checks. With `only_if` + `only_if_at` the action of a step only runs when that reference is shown; otherwise the step is skipped (no abort) – e.g. switch something off only if it is on.
 
 ```yaml
 sequence:

@@ -467,3 +467,40 @@ async def test_polling_uses_the_lock(solvis_data) -> None:
     with patch.object(client, "_async_request", new=request):
         await client.async_get_data()
     assert locked == [True]
+
+
+async def test_run_sequence_only_if_skips(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, remote: FakeRemote, tmp_path: Path
+) -> None:
+    """A conditional step only acts when its reference is shown."""
+    _save_reference(tmp_path / "home.png", "home")
+    _save_reference(tmp_path / "menu.png", "menu")
+    response = await hass.services.async_call(
+        DOMAIN,
+        "run_sequence",
+        {
+            "steps": [
+                # Menu is not shown: skipped, no abort.
+                {"only_if": "menu", "only_if_at": [0, 0], "button": "back", "delay": 0},
+                # Home is shown: runs.
+                {"only_if": "home", "only_if_at": [0, 0], "touch": [120, 85], "delay": 0},
+                {"reference": "menu", "at": [0, 0]},
+            ]
+        },
+        blocking=True,
+        return_response=True,
+    )
+    assert response == {"success": True, "steps": 3}
+    assert remote.actions == [("touch", 120, 85)]
+
+
+async def test_only_if_needs_action(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    """only_if without an action is refused."""
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN,
+            "run_sequence",
+            {"steps": [{"only_if": "home", "only_if_at": [0, 0]}]},
+            blocking=True,
+            return_response=True,
+        )

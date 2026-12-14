@@ -41,6 +41,8 @@ ATTR_STEPS: Final = "steps"
 ATTR_TOUCH: Final = "touch"
 ATTR_REFERENCE: Final = "reference"
 ATTR_AT: Final = "at"
+ATTR_ONLY_IF: Final = "only_if"
+ATTR_ONLY_IF_AT: Final = "only_if_at"
 ATTR_TOLERANCE: Final = "tolerance"
 ATTR_HOME_REFERENCE: Final = "home_reference"
 ATTR_HOME_AT: Final = "home_at"
@@ -68,6 +70,10 @@ def _check_step(step: dict[str, Any]) -> dict[str, Any]:
         raise vol.Invalid("a step needs touch, button or reference")
     if ATTR_REFERENCE in step and ATTR_AT not in step:
         raise vol.Invalid("a reference needs its position 'at: [x, y]'")
+    if ATTR_ONLY_IF in step and ATTR_ONLY_IF_AT not in step:
+        raise vol.Invalid("only_if needs its position 'only_if_at: [x, y]'")
+    if ATTR_ONLY_IF in step and not step.keys() & {ATTR_TOUCH, ATTR_BUTTON}:
+        raise vol.Invalid("only_if needs a touch or button to make conditional")
     return step
 
 
@@ -104,6 +110,8 @@ STEP_SCHEMA = vol.All(
         {
             vol.Optional(ATTR_REFERENCE): _reference_name,
             vol.Optional(ATTR_AT): _POSITION,
+            vol.Optional(ATTR_ONLY_IF): _reference_name,
+            vol.Optional(ATTR_ONLY_IF_AT): _POSITION,
             vol.Optional(ATTR_TOLERANCE, default=DEFAULT_TOLERANCE): _TOLERANCE,
             vol.Optional(ATTR_TOUCH): _POSITION,
             vol.Optional(ATTR_BUTTON): _BUTTON,
@@ -153,8 +161,13 @@ def _step(data: dict[str, Any]) -> Step:
     if ATTR_REFERENCE in data:
         x, y = data[ATTR_AT]
         reference = Reference(name=data[ATTR_REFERENCE], x=x, y=y, tolerance=data[ATTR_TOLERANCE])
+    only_if = None
+    if ATTR_ONLY_IF in data:
+        x, y = data[ATTR_ONLY_IF_AT]
+        only_if = Reference(name=data[ATTR_ONLY_IF], x=x, y=y, tolerance=data[ATTR_TOLERANCE])
     return Step(
         reference=reference,
+        only_if=only_if,
         touch=data.get(ATTR_TOUCH),
         button=data.get(ATTR_BUTTON),
         hold=data[ATTR_HOLD],

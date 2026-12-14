@@ -354,7 +354,7 @@
         },
         "steps": {
           "name": "Schritte",
-          "description": "Liste der Schritte, je mit touch: [x, y] oder button: back|info und optional reference, at: [x, y], tolerance, hold und delay."
+          "description": "Liste der Schritte, je mit touch: [x, y] oder button: back|info und optional reference + at (muss passen, sonst Abbruch), only_if + only_if_at (Aktion nur, wenn es passt), tolerance, hold und delay."
         },
         "home_reference": {
           "name": "Referenz Startbildschirm",

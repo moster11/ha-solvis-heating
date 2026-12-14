@@ -354,7 +354,7 @@
         },
         "steps": {
           "name": "Steps",
-          "description": "List of steps, each with touch: [x, y] or button: back|info and optionally reference, at: [x, y], tolerance, hold and delay."
+          "description": "List of steps, each with touch: [x, y] or button: back|info and optionally reference + at (must match, else abort), only_if + only_if_at (action runs only if it matches), tolerance, hold and delay."
         },
         "home_reference": {
           "name": "Start screen reference",

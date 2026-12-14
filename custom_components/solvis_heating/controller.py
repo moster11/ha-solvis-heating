@@ -56,9 +56,14 @@ class Reference:
 
 @dataclass(frozen=True, kw_only=True)
 class Step:
-    """One step of a sequence: optionally check the display, then act."""
+    """One step of a sequence: optionally check the display, then act.
+
+    ``reference`` must match or the sequence aborts; ``only_if`` decides
+    whether the action runs (e.g. switch off only what is on).
+    """
 
     reference: Reference | None = None
+    only_if: Reference | None = None
     touch: tuple[int, int] | None = None
     button: Button | None = None
     hold: float = DEFAULT_HOLD
@@ -177,7 +182,7 @@ class SolvisDisplayController:
         After an abort the controller presses back until the start screen is
         shown (``home`` matches) or a fixed number of times without ``home``.
         """
-        references = [step.reference for step in steps if step.reference]
+        references = [ref for step in steps for ref in (step.reference, step.only_if) if ref]
         if home:
             references.append(home)
         images = await self._async_load_references(references)
@@ -200,6 +205,11 @@ class SolvisDisplayController:
                                 "difference": round(deviation, 4),
                             }
                             break
+                    if step.only_if:
+                        deviation = await self._async_compare(step.only_if, images)
+                        if deviation > step.only_if.tolerance:
+                            self._log(f"step {number} skipped ({step.only_if.name} not shown)")
+                            continue
                     if step.touch:
                         await self._async_touch(*step.touch, step.delay, step.hold)
                     elif step.button:
