@@ -6,6 +6,7 @@ import asyncio
 from io import BytesIO
 from pathlib import Path
 import re
+import time
 from unittest.mock import AsyncMock, patch
 
 from aiohttp import ClientSession, web
@@ -107,6 +108,7 @@ def test_reference_name() -> None:
 async def test_client_display_touch_and_button() -> None:
     """Display, touch (×2 plus release) and keys are sent with digest auth."""
     requests: list[tuple[str, dict[str, str]]] = []
+    times: list[float] = []
 
     async def handler(request: web.Request) -> web.Response:
         header = request.headers.get("Authorization", "")
@@ -125,6 +127,7 @@ async def test_client_display_touch_and_button() -> None:
         )
         assert fields["response"] == expected
         requests.append((request.path, dict(request.query)))
+        times.append(time.monotonic())
         if request.path == "/display.bmp":
             return web.Response(body=_bmp("home"), content_type="image/bmp")
         return web.Response(text="ok")
@@ -139,7 +142,7 @@ async def test_client_display_touch_and_button() -> None:
     try:
         bmp = await client.async_get_display()
         async with client.lock:
-            await client.async_touch_unlocked(120, 85)
+            await client.async_touch_unlocked(120, 85, hold=0.2)
             await client.async_button_unlocked("back")
             await client.async_button_unlocked("info")
     finally:
@@ -150,6 +153,8 @@ async def test_client_display_touch_and_button() -> None:
     assert requests[0] == ("/display.bmp", {})
     assert requests[1] == ("/Touch.CGI", {"x": "240", "y": "170"})
     assert requests[2] == ("/Touch.CGI", {"x": "520", "y": "520"})
+    # The finger stays on the display for the hold time before the release.
+    assert times[2] - times[1] >= 0.2
     assert requests[3][0] == "/Taster.CGI"
     assert requests[3][1]["taste"] == "links"
     assert requests[3][1]["i"].isdigit()
@@ -169,7 +174,7 @@ class FakeRemote:
     async def display(self, *_: object) -> bytes:
         return _bmp(self.screen)
 
-    async def touch(self, x: int, y: int) -> None:
+    async def touch(self, x: int, y: int, hold: float = 0.4) -> None:
         self.actions.append(("touch", x, y))
         if (x, y) == (120, 85):
             self.screen = "menu"
@@ -417,7 +422,7 @@ async def test_polling_waits_for_sequence(
     order: list[str] = []
     release = asyncio.Event()
 
-    async def slow_touch(_client: object, x: int, y: int) -> None:
+    async def slow_touch(_client: object, x: int, y: int, hold: float = 0.4) -> None:
         order.append("touch start")
         await release.wait()
         order.append("touch end")

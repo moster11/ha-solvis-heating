@@ -87,7 +87,7 @@ The SolvisRemote mirrors the display of the SolvisControl SC-2 and accepts taps.
 
 | Action | Purpose |
 |---|---|
-| `solvis_heating.touch` | Tap at `x`, `y`, release, wait `delay` seconds (default 1) for the display to redraw |
+| `solvis_heating.touch` | Press at `x`, `y` for `hold` seconds (default 0.4; 5 for a long press), release, wait `delay` seconds (default 2) for the display to redraw |
 | `solvis_heating.button` | Press `back` (left key) or `info` (right key) |
 | `solvis_heating.capture_reference` | Save a region of the current display as reference image in `/config/solvis_heating/` |
 | `solvis_heating.run_sequence` | Run taps and key presses step by step, each checked against a reference first |

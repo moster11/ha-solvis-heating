@@ -286,6 +286,10 @@
           "name": "Y",
           "description": "Senkrechte Position in Pixeln des Displaybilds."
         },
+        "hold": {
+          "name": "Haltezeit",
+          "description": "Sekunden, die der Finger auf dem Display bleibt (0,4 s normaler Tipp, 5 s langer Druck)."
+        },
         "delay": {
           "name": "Wartezeit",
           "description": "Sekunden, die danach gewartet wird, bis das Display neu gezeichnet ist."
@@ -350,7 +354,7 @@
         },
         "steps": {
           "name": "Schritte",
-          "description": "Liste der Schritte, je mit touch: [x, y] oder button: back|info und optional reference, at: [x, y], tolerance und delay."
+          "description": "Liste der Schritte, je mit touch: [x, y] oder button: back|info und optional reference, at: [x, y], tolerance, hold und delay."
         },
         "home_reference": {
           "name": "Referenz Startbildschirm",

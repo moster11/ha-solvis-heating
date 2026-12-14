@@ -22,6 +22,9 @@ _PATH_BUTTON: Final = "/Taster.CGI"
 TOUCH_SCALE: Final = 2
 # A touch outside the screen (image coordinates) releases the finger.
 RELEASE_POSITION: Final = (260, 260)
+# The SC-2 ignores a touch that is released at once; SolvisSmartHomeServer
+# holds a button for 400 ms ("Standard") and 5 s for long presses.
+DEFAULT_HOLD: Final = 0.4
 
 type Button = Literal["back", "info"]
 # Hardware keys left and right of the display.
@@ -73,10 +76,14 @@ class SolvisRemoteClient:
         """Return the current display as BMP; the caller holds ``lock``."""
         return await self._async_request(_PATH_DISPLAY)
 
-    async def async_touch_unlocked(self, x: int, y: int) -> None:
-        """Tap at image coordinates and release again; the caller holds ``lock``."""
+    async def async_touch_unlocked(self, x: int, y: int, hold: float = DEFAULT_HOLD) -> None:
+        """Press at image coordinates for ``hold`` seconds; the caller holds ``lock``."""
         await self._async_touch_at(x, y)
-        await self._async_touch_at(*RELEASE_POSITION)
+        try:
+            await asyncio.sleep(hold)
+        finally:
+            # Never leave the finger on the display, also when cancelled.
+            await asyncio.shield(self._async_touch_at(*RELEASE_POSITION))
 
     async def async_button_unlocked(self, button: Button) -> None:
         """Press a hardware key; the caller holds ``lock``."""

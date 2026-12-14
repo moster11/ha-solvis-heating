@@ -16,7 +16,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
 
-from .api import BUTTON_KEYS
+from .api import BUTTON_KEYS, DEFAULT_HOLD
 from .const import DOMAIN
 from .controller import DEFAULT_DELAY, Reference, SolvisDisplayController, Step, reference_name
 from .coordinator import SolvisConfigEntry
@@ -34,6 +34,7 @@ ATTR_Y: Final = "y"
 ATTR_WIDTH: Final = "width"
 ATTR_HEIGHT: Final = "height"
 ATTR_DELAY: Final = "delay"
+ATTR_HOLD: Final = "hold"
 ATTR_BUTTON: Final = "button"
 ATTR_FILENAME: Final = "filename"
 ATTR_STEPS: Final = "steps"
@@ -48,6 +49,7 @@ ATTR_HOME_AT: Final = "home_at"
 _COORDINATE = vol.All(vol.Coerce(int), vol.Range(min=0, max=1000))
 _POSITION = vol.All(vol.ExactSequence([_COORDINATE, _COORDINATE]), vol.Coerce(tuple))
 _DELAY = vol.All(vol.Coerce(float), vol.Range(min=0, max=10))
+_HOLD = vol.All(vol.Coerce(float), vol.Range(min=0.1, max=10))
 _TOLERANCE = vol.All(vol.Coerce(float), vol.Range(min=0, max=1))
 _BUTTON = vol.In(list(BUTTON_KEYS))
 
@@ -76,6 +78,7 @@ TOUCH_SCHEMA = vol.Schema(
         **_ENTRY,
         vol.Required(ATTR_X): _COORDINATE,
         vol.Required(ATTR_Y): _COORDINATE,
+        vol.Optional(ATTR_HOLD, default=DEFAULT_HOLD): _HOLD,
         vol.Optional(ATTR_DELAY, default=DEFAULT_DELAY): _DELAY,
     }
 )
@@ -104,6 +107,7 @@ STEP_SCHEMA = vol.All(
             vol.Optional(ATTR_TOLERANCE, default=DEFAULT_TOLERANCE): _TOLERANCE,
             vol.Optional(ATTR_TOUCH): _POSITION,
             vol.Optional(ATTR_BUTTON): _BUTTON,
+            vol.Optional(ATTR_HOLD, default=DEFAULT_HOLD): _HOLD,
             vol.Optional(ATTR_DELAY, default=DEFAULT_DELAY): _DELAY,
         }
     ),
@@ -153,6 +157,7 @@ def _step(data: dict[str, Any]) -> Step:
         reference=reference,
         touch=data.get(ATTR_TOUCH),
         button=data.get(ATTR_BUTTON),
+        hold=data[ATTR_HOLD],
         delay=data[ATTR_DELAY],
     )
 
@@ -164,7 +169,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def touch(call: ServiceCall) -> None:
         try:
             await _controller(hass, call).async_touch(
-                call.data[ATTR_X], call.data[ATTR_Y], call.data[ATTR_DELAY]
+                call.data[ATTR_X], call.data[ATTR_Y], call.data[ATTR_DELAY], call.data[ATTR_HOLD]
             )
         except SolvisError as err:
             raise _action_failed(err) from err

@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant
 from PIL.Image import Image
 
 from . import display
-from .api import Button, SolvisRemoteClient
+from .api import DEFAULT_HOLD, Button, SolvisRemoteClient
 from .const import DOMAIN
 from .exceptions import SolvisError, SolvisImageError
 
@@ -26,7 +26,8 @@ REFERENCE_FOLDER: Final = "solvis_heating"
 LAST_ERROR_FILE: Final = "last_error.png"
 _REFERENCE_NAME = re.compile(r"^[A-Za-z0-9_-]+(\.png)?$")
 
-DEFAULT_DELAY: Final = 1.0
+# SolvisSmartHomeServer waits 3.5 s after a window change; 2 s suffice for most screens.
+DEFAULT_DELAY: Final = 2.0
 # Rendered images younger than this are reused (dashboard and service calls).
 CACHE_SECONDS: Final = 2.0
 # Way back to the start screen after an aborted sequence.
@@ -60,6 +61,7 @@ class Step:
     reference: Reference | None = None
     touch: tuple[int, int] | None = None
     button: Button | None = None
+    hold: float = DEFAULT_HOLD
     delay: float = DEFAULT_DELAY
 
 
@@ -106,19 +108,21 @@ class SolvisDisplayController:
 
     # Single actions
 
-    async def async_touch(self, x: int, y: int, delay: float = DEFAULT_DELAY) -> None:
+    async def async_touch(
+        self, x: int, y: int, delay: float = DEFAULT_DELAY, hold: float = DEFAULT_HOLD
+    ) -> None:
         """Tap the display and wait for it to redraw."""
         async with self._client.lock:
-            await self._async_touch(x, y, delay)
+            await self._async_touch(x, y, delay, hold)
 
     async def async_button(self, button: Button, delay: float = DEFAULT_DELAY) -> None:
         """Press a hardware key and wait for the display to redraw."""
         async with self._client.lock:
             await self._async_button(button, delay)
 
-    async def _async_touch(self, x: int, y: int, delay: float) -> None:
+    async def _async_touch(self, x: int, y: int, delay: float, hold: float = DEFAULT_HOLD) -> None:
         self._invalidate()
-        await self._client.async_touch_unlocked(x, y)
+        await self._client.async_touch_unlocked(x, y, hold)
         self._log(f"tapped at ({x}, {y})")
         await asyncio.sleep(delay)
 
@@ -197,7 +201,7 @@ class SolvisDisplayController:
                             }
                             break
                     if step.touch:
-                        await self._async_touch(*step.touch, step.delay)
+                        await self._async_touch(*step.touch, step.delay, step.hold)
                     elif step.button:
                         await self._async_button(step.button, step.delay)
             except SolvisImageError as err:
